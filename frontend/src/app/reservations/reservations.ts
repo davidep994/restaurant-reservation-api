@@ -112,7 +112,7 @@ export class Reservations implements OnInit {
   visibleReservations(): Reservation[] {
     return this.showCancelled
       ? this.reservations()
-      : this.reservations().filter(r => r.status !== 'CANCELLED');
+      : this.reservations().filter(r => r.status === 'CONFIRMED' || r.status === 'ARRIVED');
   }
 
   setStatus(id: number, status: string): void {

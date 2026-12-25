@@ -90,7 +90,7 @@ public class ReservationService {
                 .stream()
                 .map(r -> r.getTable().getId())
                 .collect(Collectors.toSet());
-        return tableRepository.findByCapacityGreaterThanEqualOrderByCapacityAsc(partySize)
+        return tableRepository.findByActiveTrueAndCapacityGreaterThanEqualOrderByCapacityAsc(partySize)
                 .stream()
                 .filter(table -> !bookedTableIds.contains(table.getId()))
                 .toList();

@@ -1,11 +1,6 @@
 package com.davidepinna.restaurant;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -26,12 +21,23 @@ public class RestaurantTable {
     @Max(20)
     private int capacity;
 
-    private String location;
+    @Enumerated(EnumType.STRING)
+    private TableLocation location;
+
+    private boolean active = true;
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
+    }
 
     public RestaurantTable() {
     }
 
-    public RestaurantTable(String tableNumber, int capacity, String location) {
+    public RestaurantTable(String tableNumber, int capacity, TableLocation location) {
         this.tableNumber = tableNumber;
         this.capacity = capacity;
         this.location = location;
@@ -61,11 +67,11 @@ public class RestaurantTable {
         this.capacity = capacity;
     }
 
-    public String getLocation() {
+    public TableLocation getLocation() {
         return location;
     }
 
-    public void setLocation(String location) {
+    public void setLocation(TableLocation location) {
         this.location = location;
     }
 }

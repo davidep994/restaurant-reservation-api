@@ -35,7 +35,7 @@ public class RestaurantTableController {
 
     @GetMapping
     public List<TableResponse> getAllTables() {
-        return tableRepository.findAll().stream()
+        return tableRepository.findByActiveTrue().stream()
                 .map(TableResponse::from)
                 .toList();
     }
@@ -52,6 +52,19 @@ public class RestaurantTableController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public TableResponse createTable(@Valid @RequestBody RestaurantTable table) {
+        java.util.Optional<RestaurantTable> existing =
+                tableRepository.findByTableNumber(table.getTableNumber());
+        if (existing.isPresent()) {
+            RestaurantTable retired = existing.get();
+            if (retired.isActive()) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "Table number already exists");
+            }
+            retired.setCapacity(table.getCapacity());
+            retired.setLocation(table.getLocation());
+            retired.setActive(true);
+            return TableResponse.from(tableRepository.save(retired));
+        }
         return TableResponse.from(tableRepository.save(table));
     }
 
@@ -61,6 +74,10 @@ public class RestaurantTableController {
         RestaurantTable table = tableRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Table not found"));
+        if (tableRepository.existsByTableNumberAndIdNot(updated.getTableNumber(), id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Table number already exists");
+        }
         table.setTableNumber(updated.getTableNumber());
         table.setCapacity(updated.getCapacity());
         table.setLocation(updated.getLocation());
@@ -70,13 +87,14 @@ public class RestaurantTableController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteTable(@PathVariable Long id) {
-        if (!tableRepository.existsById(id)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Table not found");
-        }
+        RestaurantTable table = tableRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Table not found"));
         if (reservationRepository.existsByTableId(id)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Table has reservations and cannot be deleted");
+            table.setActive(false);
+            tableRepository.save(table);
+        } else {
+            tableRepository.deleteById(id);
         }
-        tableRepository.deleteById(id);
     }
 }

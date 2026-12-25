@@ -2,7 +2,13 @@
 <form (ngSubmit)="saveTable()">
   <input [(ngModel)]="tableForm.tableNumber" name="tableNumber" placeholder="Table number (e.g. T3)" required>
   <input [(ngModel)]="tableForm.capacity" name="capacity" type="number" min="1" max="20" required>
-  <input [(ngModel)]="tableForm.location" name="location" placeholder="Location (e.g. bar)">
+  <select [(ngModel)]="tableForm.location" name="location" required>
+    <option value="" disabled>Choose a location</option>
+    <option value="WINDOW">Window</option>
+    <option value="TERRACE">Terrace</option>
+    <option value="INSIDE">Inside</option>
+    <option value="BAR">Bar</option>
+  </select>
   <button type="submit">{{ editingId() === null ? 'Add table' : 'Save changes' }}</button>
   @if (editingId() !== null) {
     <button type="button" (click)="cancelEdit()">Cancel edit</button>

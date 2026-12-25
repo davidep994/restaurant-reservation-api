@@ -30,8 +30,9 @@
 
 <label>
   <input type="checkbox" [(ngModel)]="showCancelled" name="showCancelled">
-  Show cancelled
+  Show history
 </label>
+
 <table>
   <thead>
   <tr>
@@ -57,6 +58,9 @@
             <button (click)="cancelReservation(reservation.id)">Cancel</button>
             <button (click)="setStatus(reservation.id, 'ARRIVED')">Arrived</button>
             <button (click)="setStatus(reservation.id, 'NO_SHOW')">No-show</button>
+          }
+          @if (reservation.status === 'ARRIVED') {
+            <button (click)="setStatus(reservation.id, 'COMPLETED')">Complete</button>
           }
         </td>
       </tr>

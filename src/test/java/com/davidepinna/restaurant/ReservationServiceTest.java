@@ -33,7 +33,7 @@ class ReservationServiceTest {
 
     @Test
     void create_savesReservation_whenTableHasCapacity() {
-        RestaurantTable table = new RestaurantTable("T1", 2, "window");
+        RestaurantTable table = new RestaurantTable("T1", 2, TableLocation.WINDOW);
         table.setId(1L);
         when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
         when(repository.existsByTableIdAndStatusAndReservationDateTimeGreaterThanAndReservationDateTimeLessThan(
@@ -52,7 +52,7 @@ class ReservationServiceTest {
 
     @Test
     void create_throws_whenPartyExceedsCapacity() {
-        RestaurantTable table = new RestaurantTable("T1", 2, "window");
+        RestaurantTable table = new RestaurantTable("T1", 2, TableLocation.WINDOW);
         table.setId(1L);
         when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
 
@@ -65,7 +65,7 @@ class ReservationServiceTest {
 
     @Test
     void create_throws_whenTableAlreadyBooked() {
-        RestaurantTable table = new RestaurantTable("T1", 2, "window");
+        RestaurantTable table = new RestaurantTable("T1", 2, TableLocation.WINDOW);
         table.setId(1L);
         when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
         when(repository.existsByTableIdAndStatusAndReservationDateTimeGreaterThanAndReservationDateTimeLessThan(
