@@ -14,6 +14,6 @@ public record CreateReservationRequest(
         @NotBlank @Email String guestEmail,
         @Min(1) @Max(20) int partySize,
         @NotNull @Future LocalDateTime reservationDateTime,
-        Long tableId
+        @NotNull(message = "Table is required") Long tableId
 ) {
 }
