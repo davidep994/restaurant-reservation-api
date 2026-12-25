@@ -25,7 +25,7 @@ service.
 - Layered architecture: controller → service → repository, with request and
   response DTOs (entities are never exposed directly)
 - Interactive API documentation with Swagger UI / OpenAPI
-- - Angular frontend to list, create and cancel reservations
+- Angular frontend to list, create and cancel reservations
 - Unit tests for the service layer and controller tests with MockMvc
   (JUnit 5 + Mockito)
 
@@ -41,32 +41,26 @@ service.
 
 ## How to run
 
-Prerequisites: Java 21 and Docker.
+Prerequisites: Docker. For the frontend: Node.js.
 
-1. Start the database:
-
-   ```bash
-   docker compose up -d
-   ```
-
-2. Run the application:
+1. Start the application and the database:
 
    ```bash
-   ./mvnw spring-boot:run
+   docker compose up --build
    ```
 
-   On Windows: `.\mvnw.cmd spring-boot:run`
-
-3. The API is available at `http://localhost:8080`, and the interactive
+2. The API is available at `http://localhost:8080`, and the interactive
    documentation at `http://localhost:8080/swagger-ui.html`.
 
-4. 4. Optional: start the Angular frontend (requires Node.js):
+3. Optional: start the Angular frontend:
 
-```bash
-cd frontend
-npm install
-ng serve
-```
+   ```bash
+   cd frontend
+   npm install
+   ng serve
+   ```
+
+   The frontend is available at `http://localhost:4200`.
 
 Database credentials are read from environment variables with local defaults
 (see `.env.example`): `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`.
