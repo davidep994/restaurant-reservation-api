@@ -17,9 +17,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.web.bind.annotation.PatchMapping;
 
 import java.time.LocalDate;
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/reservations")
@@ -64,5 +64,11 @@ public class ReservationController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
         service.delete(id);
+    }
+
+    @PatchMapping("/{id}/status")
+    public ReservationResponse updateStatus(@PathVariable Long id,
+                                            @RequestParam ReservationStatus status) {
+        return ReservationResponse.from(service.updateStatus(id, status));
     }
 }

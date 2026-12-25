@@ -140,4 +140,10 @@ public class ReservationService {
                     "Outside booking hours: lunch 11:00-13:30, dinner 18:00-21:30, closed on Sundays");
         }
     }
+
+    public Reservation updateStatus(Long id, ReservationStatus status) {
+        Reservation reservation = getById(id);
+        reservation.setStatus(status);
+        return reservationRepository.save(reservation);
+    }
 }

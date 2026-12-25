@@ -96,4 +96,11 @@ export class ReservationService {
       `${this.apiUrl}/tables/available?dateTime=${dateTime}&partySize=${partySize}`
     );
   }
+
+  updateReservationStatus(id: number, status: string): Observable<Reservation> {
+    return this.http.patch<Reservation>(
+      `${this.apiUrl}/reservations/${id}/status?status=${status}`, null,
+      { headers: this.authHeaders }
+    );
+  }
 }

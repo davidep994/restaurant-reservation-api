@@ -55,6 +55,8 @@
           @if (reservation.status === 'CONFIRMED') {
             <button (click)="startEdit(reservation)">Edit</button>
             <button (click)="cancelReservation(reservation.id)">Cancel</button>
+            <button (click)="setStatus(reservation.id, 'ARRIVED')">Arrived</button>
+            <button (click)="setStatus(reservation.id, 'NO_SHOW')">No-show</button>
           }
         </td>
       </tr>

@@ -114,4 +114,13 @@ export class Reservations implements OnInit {
       ? this.reservations()
       : this.reservations().filter(r => r.status !== 'CANCELLED');
   }
+
+  setStatus(id: number, status: string): void {
+    this.reservationService.updateReservationStatus(id, status).subscribe({
+      next: () => this.loadReservations(),
+      error: (err) => {
+        this.errorMessage.set(err.error?.message ?? 'Something went wrong');
+      }
+    });
+  }
 }

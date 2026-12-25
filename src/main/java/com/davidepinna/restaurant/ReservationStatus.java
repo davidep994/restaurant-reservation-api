@@ -2,5 +2,7 @@ package com.davidepinna.restaurant;
 
 public enum ReservationStatus {
     CONFIRMED,
-    CANCELLED
+    CANCELLED,
+    ARRIVED,
+    NO_SHOW
 }
