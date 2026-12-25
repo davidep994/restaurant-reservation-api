@@ -2,11 +2,13 @@
 <form (ngSubmit)="createReservation()">
   <input [(ngModel)]="form.guestName" name="guestName" placeholder="Guest name" required>
   <input [(ngModel)]="form.guestEmail" name="guestEmail" type="email" placeholder="Email" required>
-  <input [(ngModel)]="form.partySize" name="partySize" type="number" min="1" max="20" required>
-  <input [(ngModel)]="form.reservationDateTime" name="reservationDateTime" type="datetime-local" required>
+  <input [(ngModel)]="form.partySize" name="partySize" type="number" min="1" max="20" required
+         (ngModelChange)="loadAvailableTablesForForm()">
+  <input [(ngModel)]="form.reservationDateTime" name="reservationDateTime" type="datetime-local" required
+         (ngModelChange)="loadAvailableTablesForForm()">
   <select [(ngModel)]="form.tableId" name="tableId" required>
-    <option [ngValue]="null" disabled>Choose a table</option>
-    @for (table of tables(); track table.id) {
+    <option [ngValue]="null" disabled>Choose a free table</option>
+    @for (table of availableTablesForForm(); track table.id) {
       <option [ngValue]="table.id">{{ table.tableNumber }} ({{ table.capacity }} seats, {{ table.location }})</option>
     }
   </select>
@@ -19,6 +21,12 @@
 @if (errorMessage()) {
   <p class="error">{{ errorMessage() }}</p>
 }
+
+<div class="floor-controls">
+  <input [(ngModel)]="filterDate" name="filterDate" type="date">
+  <button (click)="loadReservations()">Filter by date</button>
+  <button (click)="clearFilter()">Show all</button>
+</div>
 
 <table>
   <thead>

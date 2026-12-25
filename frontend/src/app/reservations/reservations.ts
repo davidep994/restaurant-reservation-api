@@ -17,6 +17,8 @@ export class Reservations implements OnInit {
   editingId = signal<number | null>(null);
   floorDateTime = '2026-12-31T20:00';
   availableTableIds = signal<Set<number>>(new Set());
+  filterDate = '';
+  availableTablesForForm = signal<Table[]>([]);
 
   form: CreateReservationRequest = {
     guestName: '',
@@ -34,9 +36,33 @@ export class Reservations implements OnInit {
   }
 
   loadReservations(): void {
-    this.reservationService.getReservations()
+    this.reservationService.getReservations(this.filterDate || undefined)
       .subscribe(data => this.reservations.set(data));
     this.loadFloorPlan();
+  }
+
+  clearFilter(): void {
+    this.filterDate = '';
+    this.loadReservations();
+  }
+
+  loadAvailableTablesForForm(): void {
+    if (!this.form.reservationDateTime) {
+      this.availableTablesForForm.set([]);
+      return;
+    }
+    this.reservationService
+      .getAvailableTables(this.form.reservationDateTime, this.form.partySize)
+      .subscribe(data => this.availableTablesForForm.set(data));
+  }
+
+  loadFloorPlan(): void {
+    this.reservationService.getAvailableTables(this.floorDateTime, 1)
+      .subscribe(data => this.availableTableIds.set(new Set(data.map(t => t.id))));
+  }
+
+  isAvailable(table: Table): boolean {
+    return this.availableTableIds().has(table.id);
   }
 
   createReservation(): void {
@@ -64,11 +90,13 @@ export class Reservations implements OnInit {
       reservationDateTime: reservation.reservationDateTime.slice(0, 16),
       tableId: reservation.table?.id ?? null
     };
+    this.loadAvailableTablesForForm();
   }
 
   cancelEdit(): void {
     this.editingId.set(null);
     this.form = { guestName: '', guestEmail: '', partySize: 2, reservationDateTime: '', tableId: null };
+    this.availableTablesForForm.set([]);
   }
 
   cancelReservation(id: number): void {
@@ -78,14 +106,5 @@ export class Reservations implements OnInit {
         this.errorMessage.set(err.error?.message ?? 'Something went wrong');
       }
     });
-  }
-
-  loadFloorPlan(): void {
-    this.reservationService.getAvailableTables(this.floorDateTime, 1)
-      .subscribe(data => this.availableTableIds.set(new Set(data.map(t => t.id))));
-  }
-
-  isAvailable(table: Table): boolean {
-    return this.availableTableIds().has(table.id);
   }
 }
