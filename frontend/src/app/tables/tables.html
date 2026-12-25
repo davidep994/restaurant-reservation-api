@@ -1,0 +1,38 @@
+<h2>{{ editingId() === null ? 'Tables' : 'Edit table' }}</h2>
+<form (ngSubmit)="saveTable()">
+  <input [(ngModel)]="tableForm.tableNumber" name="tableNumber" placeholder="Table number (e.g. T3)" required>
+  <input [(ngModel)]="tableForm.capacity" name="capacity" type="number" min="1" max="20" required>
+  <input [(ngModel)]="tableForm.location" name="location" placeholder="Location (e.g. bar)">
+  <button type="submit">{{ editingId() === null ? 'Add table' : 'Save changes' }}</button>
+  @if (editingId() !== null) {
+    <button type="button" (click)="cancelEdit()">Cancel edit</button>
+  }
+</form>
+
+@if (errorMessage()) {
+  <p class="error">{{ errorMessage() }}</p>
+}
+
+<table>
+  <thead>
+  <tr>
+    <th>Table</th>
+    <th>Capacity</th>
+    <th>Location</th>
+    <th></th>
+  </tr>
+  </thead>
+  <tbody>
+    @for (table of tables(); track table.id) {
+      <tr>
+        <td>{{ table.tableNumber }}</td>
+        <td>{{ table.capacity }}</td>
+        <td>{{ table.location }}</td>
+        <td>
+          <button (click)="startEdit(table)">Edit</button>
+          <button (click)="deleteTable(table.id)">Delete</button>
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>

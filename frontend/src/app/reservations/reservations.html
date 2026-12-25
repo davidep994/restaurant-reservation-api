@@ -1,0 +1,67 @@
+<h2>{{ editingId() === null ? 'New reservation' : 'Edit reservation' }}</h2>
+<form (ngSubmit)="createReservation()">
+  <input [(ngModel)]="form.guestName" name="guestName" placeholder="Guest name" required>
+  <input [(ngModel)]="form.guestEmail" name="guestEmail" type="email" placeholder="Email" required>
+  <input [(ngModel)]="form.partySize" name="partySize" type="number" min="1" max="20" required>
+  <input [(ngModel)]="form.reservationDateTime" name="reservationDateTime" type="datetime-local" required>
+  <select [(ngModel)]="form.tableId" name="tableId" required>
+    <option [ngValue]="null" disabled>Choose a table</option>
+    @for (table of tables(); track table.id) {
+      <option [ngValue]="table.id">{{ table.tableNumber }} ({{ table.capacity }} seats, {{ table.location }})</option>
+    }
+  </select>
+  <button type="submit">{{ editingId() === null ? 'Book' : 'Save changes' }}</button>
+  @if (editingId() !== null) {
+    <button type="button" (click)="cancelEdit()">Cancel edit</button>
+  }
+</form>
+
+@if (errorMessage()) {
+  <p class="error">{{ errorMessage() }}</p>
+}
+
+<table>
+  <thead>
+  <tr>
+    <th>Guest</th>
+    <th>Date</th>
+    <th>Party</th>
+    <th>Table</th>
+    <th>Status</th>
+    <th></th>
+  </tr>
+  </thead>
+  <tbody>
+    @for (reservation of reservations(); track reservation.id) {
+      <tr>
+        <td>{{ reservation.guestName }}</td>
+        <td>{{ reservation.reservationDateTime | date:'dd.MM.yyyy HH:mm' }}</td>
+        <td>{{ reservation.partySize }}</td>
+        <td>{{ reservation.table?.tableNumber ?? '-' }}</td>
+        <td>{{ reservation.status }}</td>
+        <td>
+          @if (reservation.status === 'CONFIRMED') {
+            <button (click)="startEdit(reservation)">Edit</button>
+            <button (click)="cancelReservation(reservation.id)">Cancel</button>
+          }
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>
+
+<h2>Floor plan</h2>
+<div class="floor-controls">
+  <input [(ngModel)]="floorDateTime" name="floorDateTime" type="datetime-local">
+  <button (click)="loadFloorPlan()">Check availability</button>
+</div>
+<div class="floor-plan">
+  @for (table of tables(); track table.id) {
+    <div class="table-card" [class.booked]="!isAvailable(table)">
+      <strong>{{ table.tableNumber }}</strong>
+      <span>{{ table.capacity }} seats</span>
+      <span>{{ table.location }}</span>
+      <span class="status">{{ isAvailable(table) ? 'Free' : 'Booked' }}</span>
+    </div>
+  }
+</div>

@@ -63,4 +63,34 @@ export class ReservationService {
       headers: this.authHeaders
     });
   }
+
+  createTable(table: { tableNumber: string; capacity: number; location: string }): Observable<Table> {
+    return this.http.post<Table>(`${this.apiUrl}/tables`, table, {
+      headers: this.authHeaders
+    });
+  }
+
+  updateReservation(id: number, request: CreateReservationRequest): Observable<Reservation> {
+    return this.http.put<Reservation>(`${this.apiUrl}/reservations/${id}`, request, {
+      headers: this.authHeaders
+    });
+  }
+
+  updateTable(id: number, table: { tableNumber: string; capacity: number; location: string }): Observable<Table> {
+    return this.http.put<Table>(`${this.apiUrl}/tables/${id}`, table, {
+      headers: this.authHeaders
+    });
+  }
+
+  deleteTable(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/tables/${id}`, {
+      headers: this.authHeaders
+    });
+  }
+
+  getAvailableTables(dateTime: string, partySize: number): Observable<Table[]> {
+    return this.http.get<Table[]>(
+      `${this.apiUrl}/tables/available?dateTime=${dateTime}&partySize=${partySize}`
+    );
+  }
 }

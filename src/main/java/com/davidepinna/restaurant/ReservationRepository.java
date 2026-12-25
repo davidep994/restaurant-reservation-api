@@ -21,4 +21,6 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
 
     Page<Reservation> findByReservationDateTimeBetween(
             LocalDateTime start, LocalDateTime end, Pageable pageable);
+
+    boolean existsByTableId(Long tableId);
 }
