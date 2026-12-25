@@ -4,7 +4,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.time.LocalDate;
 
 @Service
 public class ReservationService {
@@ -24,6 +26,12 @@ public class ReservationService {
     public Reservation getById(Long id) {
         return repository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reservation not found"));
+    }
+
+    public List<Reservation> getByDate(LocalDate date) {
+        LocalDateTime start = date.atStartOfDay();
+        LocalDateTime end = date.plusDays(1).atStartOfDay();
+        return repository.findByReservationDateTimeBetweenOrderByReservationDateTimeAsc(start, end);
     }
 
     public Reservation create(CreateReservationRequest request) {
