@@ -36,7 +36,8 @@ class ReservationServiceTest {
         RestaurantTable table = new RestaurantTable("T1", 2, "window");
         table.setId(1L);
         when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
-        when(repository.existsByTableIdAndReservationDateTimeAndStatus(1L, dateTime, ReservationStatus.CONFIRMED)).thenReturn(false);
+        when(repository.existsByTableIdAndStatusAndReservationDateTimeGreaterThanAndReservationDateTimeLessThan(
+                1L, ReservationStatus.CONFIRMED, dateTime.minusHours(2), dateTime.plusHours(2))).thenReturn(false);
         when(repository.save(any(Reservation.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         CreateReservationRequest request = new CreateReservationRequest(
@@ -67,7 +68,8 @@ class ReservationServiceTest {
         RestaurantTable table = new RestaurantTable("T1", 2, "window");
         table.setId(1L);
         when(tableRepository.findById(1L)).thenReturn(Optional.of(table));
-        when(repository.existsByTableIdAndReservationDateTimeAndStatus(1L, dateTime, ReservationStatus.CONFIRMED)).thenReturn(true);
+        when(repository.existsByTableIdAndStatusAndReservationDateTimeGreaterThanAndReservationDateTimeLessThan(
+                1L, ReservationStatus.CONFIRMED, dateTime.minusHours(2), dateTime.plusHours(2))).thenReturn(true);
 
         CreateReservationRequest request = new CreateReservationRequest(
                 "Doppio", "doppio@example.com", 2, dateTime, 1L);

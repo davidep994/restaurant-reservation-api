@@ -23,4 +23,15 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
             LocalDateTime start, LocalDateTime end, Pageable pageable);
 
     boolean existsByTableId(Long tableId);
+
+    boolean existsByTableIdAndStatusAndReservationDateTimeGreaterThanAndReservationDateTimeLessThan(
+            Long tableId, ReservationStatus status,
+            LocalDateTime from, LocalDateTime to);
+
+    boolean existsByTableIdAndStatusAndIdNotAndReservationDateTimeGreaterThanAndReservationDateTimeLessThan(
+            Long tableId, ReservationStatus status, Long id,
+            LocalDateTime from, LocalDateTime to);
+
+    java.util.List<Reservation> findByStatusAndReservationDateTimeGreaterThanAndReservationDateTimeLessThan(
+            ReservationStatus status, LocalDateTime from, LocalDateTime to);
 }
