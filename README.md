@@ -25,6 +25,7 @@ service.
 - Layered architecture: controller → service → repository, with request and
   response DTOs (entities are never exposed directly)
 - Interactive API documentation with Swagger UI / OpenAPI
+- - Angular frontend to list, create and cancel reservations
 - Unit tests for the service layer and controller tests with MockMvc
   (JUnit 5 + Mockito)
 
@@ -58,6 +59,14 @@ Prerequisites: Java 21 and Docker.
 
 3. The API is available at `http://localhost:8080`, and the interactive
    documentation at `http://localhost:8080/swagger-ui.html`.
+
+4. 4. Optional: start the Angular frontend (requires Node.js):
+
+```bash
+cd frontend
+npm install
+ng serve
+```
 
 Database credentials are read from environment variables with local defaults
 (see `.env.example`): `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`.
