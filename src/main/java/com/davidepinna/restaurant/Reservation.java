@@ -13,6 +13,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 
 import java.time.LocalDateTime;
 
@@ -38,6 +40,9 @@ public class Reservation {
     @NotNull
     @Future
     private LocalDateTime reservationDateTime;
+
+    @Enumerated(EnumType.STRING)
+    private ReservationStatus status = ReservationStatus.CONFIRMED;
 
     @ManyToOne
     @JoinColumn(name = "table_id")
@@ -99,5 +104,13 @@ public class Reservation {
 
     public void setTable(RestaurantTable table) {
         this.table = table;
+    }
+
+    public ReservationStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(ReservationStatus status) {
+        this.status = status;
     }
 }

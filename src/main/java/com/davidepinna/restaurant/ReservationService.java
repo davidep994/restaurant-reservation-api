@@ -4,9 +4,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.time.LocalDate;
 
 @Service
 public class ReservationService {
@@ -14,7 +14,8 @@ public class ReservationService {
     private final ReservationRepository repository;
     private final RestaurantTableRepository tableRepository;
 
-    public ReservationService(ReservationRepository repository, RestaurantTableRepository tableRepository) {
+    public ReservationService(ReservationRepository repository,
+                              RestaurantTableRepository tableRepository) {
         this.repository = repository;
         this.tableRepository = tableRepository;
     }
@@ -23,15 +24,15 @@ public class ReservationService {
         return repository.findAll();
     }
 
-    public Reservation getById(Long id) {
-        return repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reservation not found"));
-    }
-
     public List<Reservation> getByDate(LocalDate date) {
         LocalDateTime start = date.atStartOfDay();
         LocalDateTime end = date.plusDays(1).atStartOfDay();
         return repository.findByReservationDateTimeBetweenOrderByReservationDateTimeAsc(start, end);
+    }
+
+    public Reservation getById(Long id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reservation not found"));
     }
 
     public Reservation create(CreateReservationRequest request) {
@@ -47,19 +48,13 @@ public class ReservationService {
             if (request.partySize() > table.getCapacity()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Party size exceeds table capacity");
             }
-            if (repository.existsByTableIdAndReservationDateTime(table.getId(), request.reservationDateTime())) {
+            if (repository.existsByTableIdAndReservationDateTimeAndStatus(
+                    table.getId(), request.reservationDateTime(), ReservationStatus.CONFIRMED)) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "Table already booked at this time");
             }
             reservation.setTable(table);
         }
         return repository.save(reservation);
-    }
-
-    public void delete(Long id) {
-        if (!repository.existsById(id)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Reservation not found");
-        }
-        repository.deleteById(id);
     }
 
     public Reservation update(Long id, CreateReservationRequest request) {
@@ -74,8 +69,8 @@ public class ReservationService {
             if (request.partySize() > table.getCapacity()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Party size exceeds table capacity");
             }
-            if (repository.existsByTableIdAndReservationDateTimeAndIdNot(
-                    table.getId(), request.reservationDateTime(), id)) {
+            if (repository.existsByTableIdAndReservationDateTimeAndIdNotAndStatus(
+                    table.getId(), request.reservationDateTime(), id, ReservationStatus.CONFIRMED)) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "Table already booked at this time");
             }
             reservation.setTable(table);
@@ -85,10 +80,17 @@ public class ReservationService {
         return repository.save(reservation);
     }
 
+    public void delete(Long id) {
+        Reservation reservation = getById(id);
+        reservation.setStatus(ReservationStatus.CANCELLED);
+        repository.save(reservation);
+    }
+
     public List<RestaurantTable> getAvailableTables(LocalDateTime dateTime, int partySize) {
         return tableRepository.findByCapacityGreaterThanEqualOrderByCapacityAsc(partySize)
                 .stream()
-                .filter(table -> !repository.existsByTableIdAndReservationDateTime(table.getId(), dateTime))
+                .filter(table -> !repository.existsByTableIdAndReservationDateTimeAndStatus(
+                        table.getId(), dateTime, ReservationStatus.CONFIRMED))
                 .toList();
     }
 }
