@@ -57,4 +57,10 @@ export class ReservationService {
       headers: this.authHeaders
     });
   }
+
+  cancelReservation(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/reservations/${id}`, {
+      headers: this.authHeaders
+    });
+  }
 }

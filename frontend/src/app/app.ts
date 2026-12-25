@@ -46,4 +46,13 @@ export class App implements OnInit {
       }
     });
   }
+
+  cancelReservation(id: number): void {
+    this.reservationService.cancelReservation(id).subscribe({
+      next: () => this.loadReservations(),
+      error: (err) => {
+        this.errorMessage.set(err.error?.message ?? 'Something went wrong');
+      }
+    });
+  }
 }

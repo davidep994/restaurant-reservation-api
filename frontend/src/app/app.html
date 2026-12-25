@@ -27,6 +27,7 @@
       <th>Party</th>
       <th>Table</th>
       <th>Status</th>
+      <th></th>
     </tr>
     </thead>
     <tbody>
@@ -37,6 +38,11 @@
           <td>{{ reservation.partySize }}</td>
           <td>{{ reservation.table?.tableNumber ?? '-' }}</td>
           <td>{{ reservation.status }}</td>
+          <td>
+            @if (reservation.status === 'CONFIRMED') {
+              <button (click)="cancelReservation(reservation.id)">Cancel</button>
+            }
+          </td>
         </tr>
       }
     </tbody>
