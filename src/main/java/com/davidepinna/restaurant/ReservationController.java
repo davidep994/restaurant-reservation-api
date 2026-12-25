@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.http.HttpStatus;
 
 import java.util.List;
 
@@ -45,6 +46,10 @@ public class ReservationController {
             }
             if (request.partySize() > table.getCapacity()) {
                 return ResponseEntity.badRequest().body("Party size exceeds table capacity");
+            }
+            if (repository.existsByTableIdAndReservationDateTime(table.getId(), request.reservationDateTime())) {
+                return ResponseEntity.status(HttpStatus.CONFLICT)
+                        .body("Table already booked at this time");
             }
             reservation.setTable(table);
         }
