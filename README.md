@@ -1,6 +1,12 @@
 # Restaurant Reservation API
 
-[![C, I](https://github.com/davidep994/restaurant-reservation-api/actions/workflows/ci.yml/badge.svg)](https://github.com/davidep994/restaurant-reservation-api/actions/workflows/ci.yml)
+**Live demo:** https://restaurant-reservation-api-1-zex5.onrender.com
+(API: https://restaurant-reservation-api-x36b.onrender.com/swagger-ui.html)
+
+Note: the free backend sleeps after 15 minutes of inactivity, so the first
+request can take about a minute to wake it up.
+
+[![CI](https://github.com/davidep994/restaurant-reservation-api/actions/workflows/ci.yml/badge.svg)](https://github.com/davidep994/restaurant-reservation-api/actions/workflows/ci.yml)
 
 A full-stack application for managing table reservations in a restaurant:
 guests book a table for a date and time, and the restaurant manages the whole
@@ -153,7 +159,7 @@ curl "http://localhost:8080/api/tables/available?dateTime=2026-12-31T21:00:00&pa
 - [x] Table zones and retirement
 - [x] Guest search and daily statistics
 - [x] Flyway migrations with seed data
-- [ ] Deploy online
+- [x] Deploy online
 
 ## About me
 
