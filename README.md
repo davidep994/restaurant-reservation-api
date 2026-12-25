@@ -90,7 +90,7 @@ curl -X POST http://localhost:8080/api/reservations \
 - [x] DTOs and validation with clean error responses
 - [x] Tables with capacity and double-booking protection
 - [x] Service layer with unit tests (JUnit / Mockito)
-- [ ] Controller tests with MockMvc
+- [x] Controller tests with MockMvc
 - [ ] Authentication with Spring Security
 - [ ] Simple Angular frontend
 
