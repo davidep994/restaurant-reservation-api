@@ -2,9 +2,10 @@
 
 [![C, I](https://github.com/davidep994/restaurant-reservation-api/actions/workflows/ci.yml/badge.svg)](https://github.com/davidep994/restaurant-reservation-api/actions/workflows/ci.yml)
 
-A REST API for managing table reservations in a restaurant: guests can book a
-table for a date and time, and the restaurant can view, search, update and
-cancel reservations, and check which tables are still available.
+A full-stack application for managing table reservations in a restaurant:
+guests book a table for a date and time, and the restaurant manages the whole
+service — arrivals, no-shows, completed tables, availability and daily
+statistics — from an Angular frontend backed by a Spring Boot REST API.
 
 This is a learning and portfolio project. I work in hospitality in Zurich and I
 am training as a Java backend developer, so I chose a domain I know from daily
@@ -13,31 +14,48 @@ service.
 
 ## Features
 
-- Create, view, update and cancel reservations (soft cancel: cancelled
-  reservations stay in the history with status `CANCELLED`)
-- Tables with capacity: a booking only fits a table that seats the party
-- Double-booking protection for the same table and time slot (409 Conflict)
+- Create, view, update and cancel reservations, with a full status lifecycle:
+CONFIRMED → ARRIVED → COMPLETED, plus CANCELLED and NO_SHOW;
+history is kept and hidden from the active list by default
+- Two-hour reservation duration with real overlap protection: a table booked
+at 20:00 cannot be booked again at 21:00 (409 Conflict)
+- Opening hours enforced: lunch bookings 11:00-13:30, dinner 18:00-21:30,
+closed on Sundays
+- Tables with capacity and fixed zones (WINDOW, TERRACE, INSIDE, BAR);
+a booking only fits a table that seats the party
+- Table retirement instead of deletion: tables with history are retired and
+disappear from the floor, and recreating their number reactivates them
 - Table availability check for a date, time and party size, smallest fitting
-  table first
-- Filter reservations by date, with pagination and sorting
+table first; the booking form only offers free tables
+- Search reservations by guest name, filter by date, pagination and sorting
+- Daily statistics: covers, reservations, arrived, completed, cancelled
+and no-shows
 - Request validation and a global exception handler with clean, uniform error
-  responses
+responses
 - Layered architecture: controller → service → repository, with request and
-  response DTOs (entities are never exposed directly)
-- Interactive API documentation with Swagger UI / OpenAPI
-- Angular frontend to list, create and cancel reservations
-- Unit tests for the service layer and controller tests with MockMvc
-  (JUnit 5 + Mockito)
+response DTOs (entities are never exposed directly)
+- Spring Security: public reads, admin role for writes, credentials from
+environment variables
+- Flyway database migrations with seed tables: a fresh database is created
+and populated automatically on first start
+Interactive API documentation with Swagger UI / OpenAPI
+- Angular frontend with routed Reservations and Tables pages and a visual
+floor plan showing free and booked tables
+- 11 automated tests: service unit tests and MockMvc controller tests
+(JUnit 5 + Mockito), run in CI on every push
 
 ## Tech stack
 
 - Java 21
-- Spring Boot 4 (Spring Web, Spring Data JPA, Bean Validation)
+- Spring Boot 4 (Spring Web, Spring Data JPA, Bean Validation, Spring Security)
 - PostgreSQL 16
+- Flyway (database migrations)
+- Angular (frontend)
 - Docker / Docker Compose
 - Maven
 - springdoc-openapi (Swagger UI)
 - JUnit 5 and Mockito
+- GitHub Actions (CI)
 
 ## How to run
 
@@ -49,8 +67,9 @@ Prerequisites: Docker. For the frontend: Node.js.
    docker compose up --build
    ```
 
-2. The API is available at `http://localhost:8080`, and the interactive
-   documentation at `http://localhost:8080/swagger-ui.html`.
+2. The API is available at http://localhost:8080, and the interactive
+   documentation at http://localhost:8080/swagger-ui.html. On first start,
+   Flyway creates the schema and seeds the example tables automatically.
 
 3. Optional: start the Angular frontend:
 
@@ -59,24 +78,29 @@ Prerequisites: Docker. For the frontend: Node.js.
    npm install
    ng serve
    ```
+    The frontend is available at `http://localhost:4200`.
 
-   The frontend is available at `http://localhost:4200`.
-
-Database credentials are read from environment variables with local defaults
-(see `.env.example`): `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`.
+Database and admin credentials are read from environment variables with local
+defaults (see .env.example): DB_URL, DB_USERNAME, DB_PASSWORD,
+ADMIN_USERNAME, ADMIN_PASSWORD. Reads are public; writes require the
+admin role (local default: admin / admin123).
 
 ## API endpoints
 
 | Method | Endpoint                              | Description                          |
 |--------|---------------------------------------|--------------------------------------|
-| GET    | /api/reservations                     | List reservations (paginated, optional `?date=YYYY-MM-DD`) |
+| GET    | /api/reservations                     | List reservations (paginated, optional `?date=YYYY-MM-DD` or `?name=...`) |
 | GET    | /api/reservations/{id}                | Get one reservation                  |
 | POST   | /api/reservations                     | Create a reservation                 |
 | PUT    | /api/reservations/{id}                | Update a reservation                 |
 | DELETE | /api/reservations/{id}                | Cancel a reservation (soft cancel)   |
-| GET    | /api/tables                           | List all tables                      |
+| PATCH  | /api/reservations/{id}/status         | Change status (`?status=ARRIVED`)    |
+| GET    | /api/reservations/stats               | Daily statistics (`?date=YYYY-MM-DD`) |
+| GET    | /api/tables                           | List active tables                   |
 | GET    | /api/tables/available                 | Available tables (`?dateTime=...&partySize=...`) |
 | POST   | /api/tables                           | Create a table                       |
+| PUT    | /api/tables/{id}                      | Update a table                       |
+| DELETE | /api/tables/{id}                      | Retire a table                       |
 
 ### Example: create a table
 
@@ -118,8 +142,18 @@ curl "http://localhost:8080/api/tables/available?dateTime=2026-12-31T21:00:00&pa
 - [x] Reservation status with soft cancel
 - [x] Table availability check
 - [x] OpenAPI documentation with Swagger UI
-- [x] Authentication with Spring Security
-- [x] Simple Angular frontend
+- [x] Spring Security with admin role
+- [x] GitHub Actions CI
+- [x] Docker image for the application
+- [x] Angular frontend with routed pages
+- [x] Visual floor plan
+- [x] Two-hour duration with overlap protection
+- [x] Opening hours
+- [x] Full status lifecycle (arrived, no-show, completed)
+- [x] Table zones and retirement
+- [x] Guest search and daily statistics
+- [x] Flyway migrations with seed data
+- [ ] Deploy online
 
 ## About me
 
