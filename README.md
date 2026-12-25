@@ -116,7 +116,7 @@ curl "http://localhost:8080/api/tables/available?dateTime=2026-12-31T21:00:00&pa
 - [x] Table availability check
 - [x] OpenAPI documentation with Swagger UI
 - [x] Authentication with Spring Security
-- [ ] Simple Angular frontend
+- [x] Simple Angular frontend
 
 ## About me
 
