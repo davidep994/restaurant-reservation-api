@@ -1,8 +1,8 @@
 # Restaurant Reservation API
 
 A REST API for managing table reservations in a restaurant: guests can book a
-table for a date and time, and the restaurant can view, search and cancel
-reservations.
+table for a date and time, and the restaurant can view, search, update and
+cancel reservations, and check which tables are still available.
 
 This is a learning and portfolio project. I work in hospitality in Zurich and I
 am training as a Java backend developer, so I chose a domain I know from daily
@@ -11,12 +11,20 @@ service.
 
 ## Features
 
-- Create, view and cancel reservations
+- Create, view, update and cancel reservations (soft cancel: cancelled
+  reservations stay in the history with status `CANCELLED`)
 - Tables with capacity: a booking only fits a table that seats the party
 - Double-booking protection for the same table and time slot (409 Conflict)
-- Request validation with clear error responses (400 Bad Request)
-- Layered architecture: controller → service → repository
-- Unit tests for the service layer (JUnit 5 + Mockito)
+- Table availability check for a date, time and party size, smallest fitting
+  table first
+- Filter reservations by date, with pagination and sorting
+- Request validation and a global exception handler with clean, uniform error
+  responses
+- Layered architecture: controller → service → repository, with request and
+  response DTOs (entities are never exposed directly)
+- Interactive API documentation with Swagger UI / OpenAPI
+- Unit tests for the service layer and controller tests with MockMvc
+  (JUnit 5 + Mockito)
 
 ## Tech stack
 
@@ -25,6 +33,7 @@ service.
 - PostgreSQL 16
 - Docker / Docker Compose
 - Maven
+- springdoc-openapi (Swagger UI)
 - JUnit 5 and Mockito
 
 ## How to run
@@ -45,21 +54,24 @@ Prerequisites: Java 21 and Docker.
 
    On Windows: `.\mvnw.cmd spring-boot:run`
 
-3. The API is available at `http://localhost:8080`.
+3. The API is available at `http://localhost:8080`, and the interactive
+   documentation at `http://localhost:8080/swagger-ui.html`.
 
 Database credentials are read from environment variables with local defaults
 (see `.env.example`): `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`.
 
 ## API endpoints
 
-| Method | Endpoint               | Description              |
-|--------|------------------------|--------------------------|
-| GET    | /api/reservations      | List all reservations    |
-| GET    | /api/reservations/{id} | Get one reservation      |
-| POST   | /api/reservations      | Create a reservation     |
-| DELETE | /api/reservations/{id} | Cancel a reservation     |
-| GET    | /api/tables            | List all tables          |
-| POST   | /api/tables            | Create a table           |
+| Method | Endpoint                              | Description                          |
+|--------|---------------------------------------|--------------------------------------|
+| GET    | /api/reservations                     | List reservations (paginated, optional `?date=YYYY-MM-DD`) |
+| GET    | /api/reservations/{id}                | Get one reservation                  |
+| POST   | /api/reservations                     | Create a reservation                 |
+| PUT    | /api/reservations/{id}                | Update a reservation                 |
+| DELETE | /api/reservations/{id}                | Cancel a reservation (soft cancel)   |
+| GET    | /api/tables                           | List all tables                      |
+| GET    | /api/tables/available                 | Available tables (`?dateTime=...&partySize=...`) |
+| POST   | /api/tables                           | Create a table                       |
 
 ### Example: create a table
 
@@ -77,6 +89,12 @@ curl -X POST http://localhost:8080/api/reservations \
   -d '{"guestName":"Davide Pinna","guestEmail":"davide@example.com","partySize":2,"reservationDateTime":"2026-12-31T20:00:00","tableId":1}'
 ```
 
+### Example: check table availability
+
+```bash
+curl "http://localhost:8080/api/tables/available?dateTime=2026-12-31T21:00:00&partySize=2"
+```
+
 ## Tests
 
 ```bash
@@ -86,11 +104,15 @@ curl -X POST http://localhost:8080/api/reservations \
 ## Roadmap
 
 - [x] Project setup with Spring Boot and PostgreSQL in Docker
-- [x] Reservation entity and REST endpoints (create, list, get, delete)
+- [x] Reservation entity and REST endpoints (create, list, get, update, cancel)
 - [x] DTOs and validation with clean error responses
 - [x] Tables with capacity and double-booking protection
 - [x] Service layer with unit tests (JUnit / Mockito)
 - [x] Controller tests with MockMvc
+- [x] Filter by date, pagination and sorting
+- [x] Reservation status with soft cancel
+- [x] Table availability check
+- [x] OpenAPI documentation with Swagger UI
 - [ ] Authentication with Spring Security
 - [ ] Simple Angular frontend
 
