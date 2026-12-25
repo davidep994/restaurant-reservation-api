@@ -1,5 +1,7 @@
 # Restaurant Reservation API
 
+[![C, I](https://github.com/davidep994/restaurant-reservation-api/actions/workflows/ci.yml/badge.svg)](https://github.com/davidep994/restaurant-reservation-api/actions/workflows/ci.yml)
+
 A REST API for managing table reservations in a restaurant: guests can book a
 table for a date and time, and the restaurant can view, search, update and
 cancel reservations, and check which tables are still available.
