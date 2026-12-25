@@ -34,4 +34,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
 
     java.util.List<Reservation> findByStatusAndReservationDateTimeGreaterThanAndReservationDateTimeLessThan(
             ReservationStatus status, LocalDateTime from, LocalDateTime to);
+
+    org.springframework.data.domain.Page<Reservation> findByGuestNameContainingIgnoreCase(
+            String guestName, org.springframework.data.domain.Pageable pageable);
 }

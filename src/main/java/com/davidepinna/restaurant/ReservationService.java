@@ -96,6 +96,10 @@ public class ReservationService {
                 .toList();
     }
 
+    public Page<Reservation> searchByGuestName(String name, Pageable pageable) {
+        return reservationRepository.findByGuestNameContainingIgnoreCase(name, pageable);
+    }
+
     private RestaurantTable findTable(Long tableId) {
         return tableRepository.findById(tableId)
                 .orElseThrow(() -> new ResponseStatusException(

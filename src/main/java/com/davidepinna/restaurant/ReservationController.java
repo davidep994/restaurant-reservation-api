@@ -32,15 +32,17 @@ public class ReservationController {
     }
 
     @GetMapping
-    public Page<ReservationResponse> getAll(
-            @RequestParam(required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
-            @PageableDefault(size = 20, sort = "reservationDateTime", direction = Sort.Direction.ASC)
-            Pageable pageable) {
-        Page<Reservation> reservations = date != null
-                ? service.getByDate(date, pageable)
-                : service.getAll(pageable);
-        return reservations.map(ReservationResponse::from);
+    public Page<ReservationResponse> getAllReservations(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            @RequestParam(required = false) String name,
+            @PageableDefault(size = 20, sort = "reservationDateTime", direction = Sort.Direction.ASC) Pageable pageable) {
+        if (name != null && !name.isBlank()) {
+            return service.searchByGuestName(name, pageable).map(ReservationResponse::from);
+        }
+        if (date != null) {
+            return service.getByDate(date, pageable).map(ReservationResponse::from);
+        }
+        return service.getAll(pageable).map(ReservationResponse::from);
     }
 
     @GetMapping("/{id}")

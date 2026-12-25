@@ -27,6 +27,8 @@
 }
 
 <div class="floor-controls">
+  <input [(ngModel)]="searchName" name="searchName" placeholder="Search guest name"
+         (ngModelChange)="loadReservations()">
   <input [(ngModel)]="filterDate" name="filterDate" type="date">
   <button (click)="loadReservations()">Filter by date</button>
   <button (click)="clearFilter()">Show all</button>

@@ -20,6 +20,7 @@ export class Reservations implements OnInit {
   floorDateTime = '2026-12-31T20:00';
   availableTableIds = signal<Set<number>>(new Set());
   filterDate = '';
+  searchName = '';
   availableTablesForForm = signal<Table[]>([]);
   showCancelled = false;
 
@@ -39,7 +40,7 @@ export class Reservations implements OnInit {
   }
 
   loadReservations(): void {
-    this.reservationService.getReservations(this.filterDate || undefined)
+    this.reservationService.getReservations(this.filterDate || undefined, this.searchName || undefined)
       .subscribe(data => this.reservations.set(data));
     this.loadFloorPlan();
   }

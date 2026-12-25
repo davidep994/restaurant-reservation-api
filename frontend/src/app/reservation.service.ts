@@ -43,10 +43,12 @@ export class ReservationService {
     Authorization: 'Basic ' + btoa('admin:admin123')
   });
 
-  getReservations(date?: string): Observable<Reservation[]> {
-    const url = date
-      ? `${this.apiUrl}/reservations?date=${date}`
-      : `${this.apiUrl}/reservations`;
+  getReservations(date?: string, name?: string): Observable<Reservation[]> {
+    let url = `${this.apiUrl}/reservations`;
+    const params: string[] = [];
+    if (date) params.push(`date=${date}`);
+    if (name) params.push(`name=${encodeURIComponent(name)}`);
+    if (params.length) url += `?${params.join('&')}`;
     return this.http.get<Page<Reservation>>(url)
       .pipe(map(page => page.content));
   }
