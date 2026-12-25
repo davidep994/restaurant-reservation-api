@@ -44,13 +44,20 @@ interface Page<T> {
 @Injectable({ providedIn: 'root' })
 export class ReservationService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:8080/api';
+  private apiUrl = window.location.hostname === 'localhost'
+    ? 'http://localhost:8080/api'
+    : 'https://restaurant-reservation-api-x36b.onrender.com/api';
 
-  // Local development only: in production the credentials
-  // would come from a real login flow.
-  private authHeaders = new HttpHeaders({
-    Authorization: 'Basic ' + btoa('admin:admin123')
-  });
+  private authHeaders(): HttpHeaders {
+    let password = localStorage.getItem('adminPassword');
+    if (!password) {
+      password = prompt('Admin password') ?? '';
+      localStorage.setItem('adminPassword', password);
+    }
+    return new HttpHeaders({
+      Authorization: 'Basic ' + btoa(`admin:${password}`)
+    });
+  }
 
   getReservations(date?: string, name?: string): Observable<Reservation[]> {
     let url = `${this.apiUrl}/reservations`;
@@ -68,37 +75,37 @@ export class ReservationService {
 
   createReservation(request: CreateReservationRequest): Observable<Reservation> {
     return this.http.post<Reservation>(`${this.apiUrl}/reservations`, request, {
-      headers: this.authHeaders
+      headers: this.authHeaders()
     });
   }
 
   cancelReservation(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/reservations/${id}`, {
-      headers: this.authHeaders
+      headers: this.authHeaders()
     });
   }
 
   createTable(table: { tableNumber: string; capacity: number; location: string }): Observable<Table> {
     return this.http.post<Table>(`${this.apiUrl}/tables`, table, {
-      headers: this.authHeaders
+      headers: this.authHeaders()
     });
   }
 
   updateReservation(id: number, request: CreateReservationRequest): Observable<Reservation> {
     return this.http.put<Reservation>(`${this.apiUrl}/reservations/${id}`, request, {
-      headers: this.authHeaders
+      headers: this.authHeaders()
     });
   }
 
   updateTable(id: number, table: { tableNumber: string; capacity: number; location: string }): Observable<Table> {
     return this.http.put<Table>(`${this.apiUrl}/tables/${id}`, table, {
-      headers: this.authHeaders
+      headers: this.authHeaders()
     });
   }
 
   deleteTable(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/tables/${id}`, {
-      headers: this.authHeaders
+      headers: this.authHeaders()
     });
   }
 
@@ -111,7 +118,7 @@ export class ReservationService {
   updateReservationStatus(id: number, status: string): Observable<Reservation> {
     return this.http.patch<Reservation>(
       `${this.apiUrl}/reservations/${id}/status?status=${status}`, null,
-      { headers: this.authHeaders }
+      { headers: this.authHeaders() }
     );
   }
 
