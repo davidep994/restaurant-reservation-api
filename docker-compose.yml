@@ -2,6 +2,8 @@ services:
   db:
     image: postgres:16-alpine
     container_name: restaurant-db
+    volumes:
+      - db-data:/var/lib/postgresql/data
     environment:
       POSTGRES_DB: ${DB_NAME:-restaurant}
       POSTGRES_USER: ${DB_USERNAME:-davide}
@@ -26,3 +28,6 @@ services:
     depends_on:
       db:
         condition: service_healthy
+
+volumes:
+  db-data:

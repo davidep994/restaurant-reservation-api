@@ -1,0 +1,25 @@
+<main>
+  <h1>Restaurant Reservations</h1>
+  <table>
+    <thead>
+    <tr>
+      <th>Guest</th>
+      <th>Date</th>
+      <th>Party</th>
+      <th>Table</th>
+      <th>Status</th>
+    </tr>
+    </thead>
+    <tbody>
+      @for (reservation of reservations(); track reservation.id) {
+        <tr>
+          <td>{{ reservation.guestName }}</td>
+          <td>{{ reservation.reservationDateTime | date:'dd.MM.yyyy HH:mm' }}</td>
+          <td>{{ reservation.partySize }}</td>
+          <td>{{ reservation.table?.tableNumber ?? '-' }}</td>
+          <td>{{ reservation.status }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</main>
