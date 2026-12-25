@@ -19,6 +19,7 @@ export class Reservations implements OnInit {
   availableTableIds = signal<Set<number>>(new Set());
   filterDate = '';
   availableTablesForForm = signal<Table[]>([]);
+  showCancelled = false;
 
   form: CreateReservationRequest = {
     guestName: '',
@@ -106,5 +107,11 @@ export class Reservations implements OnInit {
         this.errorMessage.set(err.error?.message ?? 'Something went wrong');
       }
     });
+  }
+
+  visibleReservations(): Reservation[] {
+    return this.showCancelled
+      ? this.reservations()
+      : this.reservations().filter(r => r.status !== 'CANCELLED');
   }
 }

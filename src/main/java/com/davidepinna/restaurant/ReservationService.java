@@ -48,6 +48,7 @@ public class ReservationService {
         RestaurantTable table = findTable(request.tableId());
         checkCapacity(table, request.partySize());
         checkOverlap(table, request.reservationDateTime(), null);
+        checkOpeningHours(request.reservationDateTime());
 
         Reservation reservation = new Reservation();
         reservation.setGuestName(request.guestName());
@@ -64,6 +65,7 @@ public class ReservationService {
         RestaurantTable table = findTable(request.tableId());
         checkCapacity(table, request.partySize());
         checkOverlap(table, request.reservationDateTime(), id);
+        checkOpeningHours(request.reservationDateTime());
 
         reservation.setGuestName(request.guestName());
         reservation.setGuestEmail(request.guestEmail());
@@ -120,6 +122,22 @@ public class ReservationService {
         if (overlaps) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Table already booked at this time");
+        }
+    }
+
+    private void checkOpeningHours(LocalDateTime start) {
+        if (start.getDayOfWeek() == java.time.DayOfWeek.SUNDAY) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Restaurant is closed on Sundays");
+        }
+        java.time.LocalTime time = start.toLocalTime();
+        boolean lunch = !time.isBefore(java.time.LocalTime.of(11, 0))
+                && !time.isAfter(java.time.LocalTime.of(13, 30));
+        boolean dinner = !time.isBefore(java.time.LocalTime.of(18, 0))
+                && !time.isAfter(java.time.LocalTime.of(21, 30));
+        if (!lunch && !dinner) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Outside booking hours: lunch 11:00-13:30, dinner 18:00-21:30, closed on Sundays");
         }
     }
 }

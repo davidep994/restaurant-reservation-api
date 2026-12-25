@@ -28,6 +28,10 @@
   <button (click)="clearFilter()">Show all</button>
 </div>
 
+<label>
+  <input type="checkbox" [(ngModel)]="showCancelled" name="showCancelled">
+  Show cancelled
+</label>
 <table>
   <thead>
   <tr>
@@ -40,7 +44,7 @@
   </tr>
   </thead>
   <tbody>
-    @for (reservation of reservations(); track reservation.id) {
+    @for (reservation of visibleReservations(); track reservation.id) {
       <tr>
         <td>{{ reservation.guestName }}</td>
         <td>{{ reservation.reservationDateTime | date:'dd.MM.yyyy HH:mm' }}</td>
