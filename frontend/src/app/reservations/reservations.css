@@ -93,3 +93,10 @@ td button {
 table {
   width: 100%;
 }
+
+.stats {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}

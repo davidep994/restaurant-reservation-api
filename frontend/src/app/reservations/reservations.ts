@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { CreateReservationRequest, Reservation, ReservationService, Table } from '../reservation.service';
+import { CreateReservationRequest, Reservation, ReservationService, Stats, Table } from '../reservation.service';
 
 @Component({
   selector: 'app-reservations',
@@ -13,6 +13,7 @@ export class Reservations implements OnInit {
   private reservationService = inject(ReservationService);
   reservations = signal<Reservation[]>([]);
   tables = signal<Table[]>([]);
+  stats = signal<Stats | null>(null);
   errorMessage = signal('');
   successMessage = signal('');
   editingId = signal<number | null>(null);
@@ -42,11 +43,14 @@ export class Reservations implements OnInit {
   loadReservations(): void {
     this.reservationService.getReservations(this.filterDate || undefined, this.searchName || undefined)
       .subscribe(data => this.reservations.set(data));
+    this.reservationService.getStats(this.filterDate || undefined)
+      .subscribe(data => this.stats.set(data));
     this.loadFloorPlan();
   }
 
   clearFilter(): void {
     this.filterDate = '';
+    this.searchName = '';
     this.loadReservations();
   }
 

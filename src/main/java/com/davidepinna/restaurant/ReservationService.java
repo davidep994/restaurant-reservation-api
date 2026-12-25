@@ -100,6 +100,29 @@ public class ReservationService {
         return reservationRepository.findByGuestNameContainingIgnoreCase(name, pageable);
     }
 
+    public StatsResponse getStats(LocalDate date) {
+        LocalDateTime start = date.atStartOfDay();
+        List<Reservation> day = reservationRepository
+                .findByReservationDateTimeBetween(start, start.plusDays(1));
+        long covers = day.stream()
+                .filter(r -> r.getStatus() == ReservationStatus.CONFIRMED
+                        || r.getStatus() == ReservationStatus.ARRIVED
+                        || r.getStatus() == ReservationStatus.COMPLETED)
+                .mapToLong(Reservation::getPartySize)
+                .sum();
+        return new StatsResponse(
+                day.size(),
+                covers,
+                countByStatus(day, ReservationStatus.ARRIVED),
+                countByStatus(day, ReservationStatus.COMPLETED),
+                countByStatus(day, ReservationStatus.CANCELLED),
+                countByStatus(day, ReservationStatus.NO_SHOW));
+    }
+
+    private long countByStatus(List<Reservation> day, ReservationStatus status) {
+        return day.stream().filter(r -> r.getStatus() == status).count();
+    }
+
     private RestaurantTable findTable(Long tableId) {
         return tableRepository.findById(tableId)
                 .orElseThrow(() -> new ResponseStatusException(

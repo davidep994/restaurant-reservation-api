@@ -37,4 +37,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
 
     org.springframework.data.domain.Page<Reservation> findByGuestNameContainingIgnoreCase(
             String guestName, org.springframework.data.domain.Pageable pageable);
+
+    java.util.List<Reservation> findByReservationDateTimeBetween(
+            java.time.LocalDateTime start, java.time.LocalDateTime end);
 }

@@ -39,6 +39,17 @@
   Show history
 </label>
 
+@if (stats(); as s) {
+  <div class="stats">
+    <span><strong>{{ s.covers }}</strong> covers</span>
+    <span><strong>{{ s.reservations }}</strong> reservations</span>
+    <span><strong>{{ s.arrived }}</strong> arrived</span>
+    <span><strong>{{ s.completed }}</strong> completed</span>
+    <span><strong>{{ s.cancelled }}</strong> cancelled</span>
+    <span><strong>{{ s.noShow }}</strong> no-show</span>
+  </div>
+}
+
 <table>
   <thead>
   <tr>

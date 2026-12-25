@@ -56,6 +56,12 @@ public class ReservationController {
         return ReservationResponse.from(service.create(request));
     }
 
+    @GetMapping("/stats")
+    public StatsResponse getStats(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        return service.getStats(date != null ? date : LocalDate.now());
+    }
+
     @PutMapping("/{id}")
     public ReservationResponse update(@PathVariable Long id,
                                       @Valid @RequestBody CreateReservationRequest request) {

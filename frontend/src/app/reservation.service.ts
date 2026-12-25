@@ -27,6 +27,15 @@ export interface CreateReservationRequest {
   tableId: number | null;
 }
 
+export interface Stats {
+  reservations: number;
+  covers: number;
+  arrived: number;
+  completed: number;
+  cancelled: number;
+  noShow: number;
+}
+
 interface Page<T> {
   content: T[];
   totalElements: number;
@@ -104,5 +113,12 @@ export class ReservationService {
       `${this.apiUrl}/reservations/${id}/status?status=${status}`, null,
       { headers: this.authHeaders }
     );
+  }
+
+  getStats(date?: string): Observable<Stats> {
+    const url = date
+      ? `${this.apiUrl}/reservations/stats?date=${date}`
+      : `${this.apiUrl}/reservations/stats`;
+    return this.http.get<Stats>(url);
   }
 }
