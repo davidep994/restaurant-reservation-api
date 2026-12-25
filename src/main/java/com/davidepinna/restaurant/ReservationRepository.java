@@ -12,4 +12,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
 
     List<Reservation> findByReservationDateTimeBetweenOrderByReservationDateTimeAsc(
             LocalDateTime start, LocalDateTime end);
+
+    boolean existsByTableIdAndReservationDateTimeAndIdNot(
+            Long tableId, LocalDateTime reservationDateTime, Long id);
 }

@@ -61,4 +61,27 @@ public class ReservationService {
         }
         repository.deleteById(id);
     }
+
+    public Reservation update(Long id, CreateReservationRequest request) {
+        Reservation reservation = getById(id);
+        reservation.setGuestName(request.guestName());
+        reservation.setGuestEmail(request.guestEmail());
+        reservation.setPartySize(request.partySize());
+        reservation.setReservationDateTime(request.reservationDateTime());
+        if (request.tableId() != null) {
+            RestaurantTable table = tableRepository.findById(request.tableId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Table not found"));
+            if (request.partySize() > table.getCapacity()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Party size exceeds table capacity");
+            }
+            if (repository.existsByTableIdAndReservationDateTimeAndIdNot(
+                    table.getId(), request.reservationDateTime(), id)) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Table already booked at this time");
+            }
+            reservation.setTable(table);
+        } else {
+            reservation.setTable(null);
+        }
+        return repository.save(reservation);
+    }
 }
