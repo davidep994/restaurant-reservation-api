@@ -84,4 +84,11 @@ public class ReservationService {
         }
         return repository.save(reservation);
     }
+
+    public List<RestaurantTable> getAvailableTables(LocalDateTime dateTime, int partySize) {
+        return tableRepository.findByCapacityGreaterThanEqualOrderByCapacityAsc(partySize)
+                .stream()
+                .filter(table -> !repository.existsByTableIdAndReservationDateTime(table.getId(), dateTime))
+                .toList();
+    }
 }
