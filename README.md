@@ -113,7 +113,7 @@ curl "http://localhost:8080/api/tables/available?dateTime=2026-12-31T21:00:00&pa
 - [x] Reservation status with soft cancel
 - [x] Table availability check
 - [x] OpenAPI documentation with Swagger UI
-- [ ] Authentication with Spring Security
+- [x] Authentication with Spring Security
 - [ ] Simple Angular frontend
 
 ## About me
