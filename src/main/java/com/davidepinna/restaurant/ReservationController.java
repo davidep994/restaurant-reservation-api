@@ -17,9 +17,11 @@ import java.util.List;
 public class ReservationController {
 
     private final ReservationRepository repository;
+    private final RestaurantTableRepository tableRepository;
 
-    public ReservationController(ReservationRepository repository) {
+    public ReservationController(ReservationRepository repository, RestaurantTableRepository tableRepository) {
         this.repository = repository;
+        this.tableRepository = tableRepository;
     }
 
     @GetMapping
@@ -28,8 +30,25 @@ public class ReservationController {
     }
 
     @PostMapping
-    public Reservation create(@Valid @RequestBody Reservation reservation) {
-        return repository.save(reservation);
+    public ResponseEntity<?> create(@Valid @RequestBody CreateReservationRequest request) {
+        Reservation reservation = new Reservation(
+                request.guestName(),
+                request.guestEmail(),
+                request.partySize(),
+                request.reservationDateTime()
+        );
+        if (request.tableId() != null) {
+            RestaurantTable table = tableRepository.findById(request.tableId())
+                    .orElse(null);
+            if (table == null) {
+                return ResponseEntity.badRequest().body("Table not found");
+            }
+            if (request.partySize() > table.getCapacity()) {
+                return ResponseEntity.badRequest().body("Party size exceeds table capacity");
+            }
+            reservation.setTable(table);
+        }
+        return ResponseEntity.ok(repository.save(reservation));
     }
 
     @GetMapping("/{id}")

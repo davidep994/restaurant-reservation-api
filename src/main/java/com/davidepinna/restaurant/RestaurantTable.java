@@ -41,6 +41,10 @@ public class RestaurantTable {
         return id;
     }
 
+    public void setId(Long id) {
+        this.id = id;
+    }
+
     public String getTableNumber() {
         return tableNumber;
     }
