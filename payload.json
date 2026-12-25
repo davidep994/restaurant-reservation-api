@@ -1,9 +1,0 @@
-﻿{
-    "guestName":  "Giusti",
-    "table":  {
-                  "id":  1
-              },
-    "guestEmail":  "giusti@example.com",
-    "reservationDateTime":  "2026-12-31T20:00:00",
-    "partySize":  2
-}
