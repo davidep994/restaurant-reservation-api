@@ -3,6 +3,8 @@ package com.davidepinna.restaurant;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -20,14 +22,14 @@ public class ReservationService {
         this.tableRepository = tableRepository;
     }
 
-    public List<Reservation> getAll() {
-        return repository.findAll();
+    public Page<Reservation> getAll(Pageable pageable) {
+        return repository.findAll(pageable);
     }
 
-    public List<Reservation> getByDate(LocalDate date) {
+    public Page<Reservation> getByDate(LocalDate date, Pageable pageable) {
         LocalDateTime start = date.atStartOfDay();
         LocalDateTime end = date.plusDays(1).atStartOfDay();
-        return repository.findByReservationDateTimeBetweenOrderByReservationDateTimeAsc(start, end);
+        return repository.findByReservationDateTimeBetween(start, end, pageable);
     }
 
     public Reservation getById(Long id) {

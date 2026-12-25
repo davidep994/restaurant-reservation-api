@@ -5,6 +5,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 public interface ReservationRepository extends JpaRepository<Reservation, Long> {
 
     boolean existsByTableIdAndReservationDateTimeAndStatus(
@@ -15,4 +18,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
 
     List<Reservation> findByReservationDateTimeBetweenOrderByReservationDateTimeAsc(
             LocalDateTime start, LocalDateTime end);
+
+    Page<Reservation> findByReservationDateTimeBetween(
+            LocalDateTime start, LocalDateTime end, Pageable pageable);
 }

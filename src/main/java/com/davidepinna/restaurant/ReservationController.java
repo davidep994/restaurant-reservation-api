@@ -13,6 +13,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -28,11 +32,15 @@ public class ReservationController {
     }
 
     @GetMapping
-    public List<ReservationResponse> getAll(
+    public Page<ReservationResponse> getAll(
             @RequestParam(required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
-        List<Reservation> reservations = date != null ? service.getByDate(date) : service.getAll();
-        return reservations.stream().map(ReservationResponse::from).toList();
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            @PageableDefault(size = 20, sort = "reservationDateTime", direction = Sort.Direction.ASC)
+            Pageable pageable) {
+        Page<Reservation> reservations = date != null
+                ? service.getByDate(date, pageable)
+                : service.getAll(pageable);
+        return reservations.map(ReservationResponse::from);
     }
 
     @GetMapping("/{id}")

@@ -3,6 +3,8 @@ package com.davidepinna.restaurant;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -31,13 +33,14 @@ class ReservationControllerTest {
         Reservation reservation = new Reservation(
                 "Davide Pinna", "davide@example.com", 2,
                 LocalDateTime.of(2026, 12, 31, 20, 0));
-        reservation.setId(1L);
-        when(service.getAll()).thenReturn(List.of(reservation));
+        when(service.getAll(any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(reservation)));
 
         mockMvc.perform(get("/api/reservations"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].guestName").value("Davide Pinna"))
-                .andExpect(jsonPath("$[0].partySize").value(2));
+                .andExpect(jsonPath("$.content[0].guestName").value("Davide Pinna"))
+                .andExpect(jsonPath("$.content[0].partySize").value(2))
+                .andExpect(jsonPath("$.totalElements").value(1));
     }
 
     @Test
