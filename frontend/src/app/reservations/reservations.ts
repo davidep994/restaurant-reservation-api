@@ -7,14 +7,16 @@ import { CreateReservationRequest, Reservation, ReservationService, Table } from
   selector: 'app-reservations',
   imports: [DatePipe, FormsModule],
   templateUrl: './reservations.html',
-  styleUrl: './reservations.css'
+  styleUrl: './reservations.css',
 })
 export class Reservations implements OnInit {
   private reservationService = inject(ReservationService);
   reservations = signal<Reservation[]>([]);
   tables = signal<Table[]>([]);
   errorMessage = signal('');
+  successMessage = signal('');
   editingId = signal<number | null>(null);
+  editingTable: Table | null = null;
   floorDateTime = '2026-12-31T20:00';
   availableTableIds = signal<Set<number>>(new Set());
   filterDate = '';
@@ -54,7 +56,12 @@ export class Reservations implements OnInit {
     }
     this.reservationService
       .getAvailableTables(this.form.reservationDateTime, this.form.partySize)
-      .subscribe(data => this.availableTablesForForm.set(data));
+      .subscribe(data => {
+        if (this.editingTable && !data.some(t => t.id === this.editingTable!.id)) {
+          data = [this.editingTable, ...data];
+        }
+        this.availableTablesForForm.set(data);
+      });
   }
 
   loadFloorPlan(): void {
@@ -68,11 +75,14 @@ export class Reservations implements OnInit {
 
   createReservation(): void {
     this.errorMessage.set('');
+    this.successMessage.set('');
+    const wasEditing = this.editingId() !== null;
     const request$ = this.editingId() === null
       ? this.reservationService.createReservation(this.form)
       : this.reservationService.updateReservation(this.editingId()!, this.form);
     request$.subscribe({
       next: () => {
+        this.successMessage.set(wasEditing ? 'Reservation updated' : 'Reservation created');
         this.cancelEdit();
         this.loadReservations();
       },
@@ -84,6 +94,7 @@ export class Reservations implements OnInit {
 
   startEdit(reservation: Reservation): void {
     this.editingId.set(reservation.id);
+    this.editingTable = reservation.table;
     this.form = {
       guestName: reservation.guestName,
       guestEmail: reservation.guestEmail,
@@ -96,13 +107,20 @@ export class Reservations implements OnInit {
 
   cancelEdit(): void {
     this.editingId.set(null);
+    this.editingTable = null;
     this.form = { guestName: '', guestEmail: '', partySize: 2, reservationDateTime: '', tableId: null };
     this.availableTablesForForm.set([]);
   }
 
   cancelReservation(id: number): void {
+    if (!confirm('Cancel this reservation?')) {
+      return;
+    }
     this.reservationService.cancelReservation(id).subscribe({
-      next: () => this.loadReservations(),
+      next: () => {
+        this.successMessage.set('Reservation cancelled');
+        this.loadReservations();
+      },
       error: (err) => {
         this.errorMessage.set(err.error?.message ?? 'Something went wrong');
       }

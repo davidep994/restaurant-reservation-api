@@ -79,3 +79,17 @@ nav a.active {
 .table-card .status {
   font-weight: bold;
 }
+
+.success {
+  color: green;
+  font-weight: bold;
+}
+
+td button {
+  margin: 2px;
+  white-space: nowrap;
+}
+
+table {
+  width: 100%;
+}

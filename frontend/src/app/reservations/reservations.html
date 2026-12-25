@@ -22,6 +22,10 @@
   <p class="error">{{ errorMessage() }}</p>
 }
 
+@if (successMessage()) {
+  <p class="success">{{ successMessage() }}</p>
+}
+
 <div class="floor-controls">
   <input [(ngModel)]="filterDate" name="filterDate" type="date">
   <button (click)="loadReservations()">Filter by date</button>
