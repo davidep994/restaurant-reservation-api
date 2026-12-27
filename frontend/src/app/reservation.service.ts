@@ -44,9 +44,12 @@ interface Page<T> {
 @Injectable({ providedIn: 'root' })
 export class ReservationService {
   private http = inject(HttpClient);
-  private apiUrl = window.location.hostname === 'localhost'
-    ? 'http://localhost:8080/api'
-    : 'https://restaurant-reservation-api-x36b.onrender.com/api';
+  private apiUrl = window.location.hostname === "localhost"
+    ? "http://localhost:8080/api"
+    : window.location.hostname.endsWith(".davidepinna.dev") ||
+    window.location.hostname.endsWith(".workers.dev")
+      ? "/api"
+      : "https://restaurant-reservation-api-x36b.onrender.com/api";
 
   private authHeaders(): HttpHeaders {
     let password = localStorage.getItem('adminPassword');
