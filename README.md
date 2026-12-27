@@ -1,10 +1,12 @@
 # Restaurant Reservation API
 
-**Live demo:** https://restaurant-reservation-api-1-zex5.onrender.com
-(API: https://restaurant-reservation-api-x36b.onrender.com/swagger-ui.html)
+**Live demo:** https://restaurant.davidepinna.dev
+(API docs: https://restaurant-reservation-api-x36b.onrender.com/swagger-ui.html)
 
 Note: the free backend sleeps after 15 minutes of inactivity, so the first
 request can take about a minute to wake it up.
+
+![Interactive service console](docs/images/service-console.png)
 
 [![CI](https://github.com/davidep994/restaurant-reservation-api/actions/workflows/ci.yml/badge.svg)](https://github.com/davidep994/restaurant-reservation-api/actions/workflows/ci.yml)
 
@@ -44,9 +46,10 @@ response DTOs (entities are never exposed directly)
 environment variables
 - Flyway database migrations with seed tables: a fresh database is created
 and populated automatically on first start
-Interactive API documentation with Swagger UI / OpenAPI
-- Angular frontend with routed Reservations and Tables pages and a visual
-floor plan showing free and booked tables
+- Interactive API documentation with Swagger UI / OpenAPI
+- Angular service console with an interactive floor plan: free, booked and
+  arriving-soon tables at a glance, click a free table to start a booking,
+  plus routed Reservations and Tables pages
 - 11 automated tests: service unit tests and MockMvc controller tests
 (JUnit 5 + Mockito), run in CI on every push
 
@@ -57,6 +60,8 @@ floor plan showing free and booked tables
 - PostgreSQL 16
 - Flyway (database migrations)
 - Angular (frontend)
+- Cloudflare Workers (frontend hosting and same-origin API proxy)
+- Render (backend) and Neon PostgreSQL (database)
 - Docker / Docker Compose
 - Maven
 - springdoc-openapi (Swagger UI)
