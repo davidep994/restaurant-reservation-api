@@ -1,102 +1,242 @@
-<h2>{{ editingId() === null ? 'New reservation' : 'Edit reservation' }}</h2>
-<form (ngSubmit)="createReservation()">
-  <input [(ngModel)]="form.guestName" name="guestName" placeholder="Guest name" required>
-  <input [(ngModel)]="form.guestEmail" name="guestEmail" type="email" placeholder="Email" required>
-  <input [(ngModel)]="form.partySize" name="partySize" type="number" min="1" max="20" required
-         (ngModelChange)="loadAvailableTablesForForm()">
-  <input [(ngModel)]="form.reservationDateTime" name="reservationDateTime" type="datetime-local" required
-         (ngModelChange)="loadAvailableTablesForForm()">
-  <select [(ngModel)]="form.tableId" name="tableId" required>
-    <option [ngValue]="null" disabled>Choose a free table</option>
-    @for (table of availableTablesForForm(); track table.id) {
-      <option [ngValue]="table.id">{{ table.tableNumber }} ({{ table.capacity }} seats, {{ table.location }})</option>
-    }
-  </select>
-  <button type="submit">{{ editingId() === null ? 'Book' : 'Save changes' }}</button>
-  @if (editingId() !== null) {
-    <button type="button" (click)="cancelEdit()">Cancel edit</button>
-  }
-</form>
+<div class="page">
+  <section class="service-board">
+    <div class="board-head">
+      <div>
+        <p class="eyebrow">Floor plan · service</p>
+        <h2>Floor plan — {{ floorDateTime | date:'HH:mm' }}</h2>
+        <p class="board-subtitle">
+          {{ floorDateTime | date:'EEEE dd.MM.yyyy' }} ·
+          Select a free table to start a booking
+        </p>
+      </div>
 
-@if (errorMessage()) {
-  <p class="error">{{ errorMessage() }}</p>
-}
-
-@if (successMessage()) {
-  <p class="success">{{ successMessage() }}</p>
-}
-
-<div class="floor-controls">
-  <input [(ngModel)]="searchName" name="searchName" placeholder="Search guest name"
-         (ngModelChange)="loadReservations()">
-  <input [(ngModel)]="filterDate" name="filterDate" type="date">
-  <button (click)="loadReservations()">Filter by date</button>
-  <button (click)="clearFilter()">Show all</button>
-</div>
-
-<label>
-  <input type="checkbox" [(ngModel)]="showCancelled" name="showCancelled">
-  Show history
-</label>
-
-@if (stats(); as s) {
-  <div class="stats">
-    <span><strong>{{ s.covers }}</strong> covers</span>
-    <span><strong>{{ s.reservations }}</strong> reservations</span>
-    <span><strong>{{ s.arrived }}</strong> arrived</span>
-    <span><strong>{{ s.completed }}</strong> completed</span>
-    <span><strong>{{ s.cancelled }}</strong> cancelled</span>
-    <span><strong>{{ s.noShow }}</strong> no-show</span>
-  </div>
-}
-
-<table>
-  <thead>
-  <tr>
-    <th>Guest</th>
-    <th>Date</th>
-    <th>Party</th>
-    <th>Table</th>
-    <th>Status</th>
-    <th></th>
-  </tr>
-  </thead>
-  <tbody>
-    @for (reservation of visibleReservations(); track reservation.id) {
-      <tr>
-        <td>{{ reservation.guestName }}</td>
-        <td>{{ reservation.reservationDateTime | date:'dd.MM.yyyy HH:mm' }}</td>
-        <td>{{ reservation.partySize }}</td>
-        <td>{{ reservation.table?.tableNumber ?? '-' }}</td>
-        <td>{{ reservation.status }}</td>
-        <td>
-          @if (reservation.status === 'CONFIRMED') {
-            <button (click)="startEdit(reservation)">Edit</button>
-            <button (click)="cancelReservation(reservation.id)">Cancel</button>
-            <button (click)="setStatus(reservation.id, 'ARRIVED')">Arrived</button>
-            <button (click)="setStatus(reservation.id, 'NO_SHOW')">No-show</button>
-          }
-          @if (reservation.status === 'ARRIVED') {
-            <button (click)="setStatus(reservation.id, 'COMPLETED')">Complete</button>
-          }
-        </td>
-      </tr>
-    }
-  </tbody>
-</table>
-
-<h2>Floor plan</h2>
-<div class="floor-controls">
-  <input [(ngModel)]="floorDateTime" name="floorDateTime" type="datetime-local">
-  <button (click)="loadFloorPlan()">Check availability</button>
-</div>
-<div class="floor-plan">
-  @for (table of tables(); track table.id) {
-    <div class="table-card" [class.booked]="!isAvailable(table)">
-      <strong>{{ table.tableNumber }}</strong>
-      <span>{{ table.capacity }} seats</span>
-      <span>{{ table.location }}</span>
-      <span class="status">{{ isAvailable(table) ? 'Free' : 'Booked' }}</span>
+      <div class="floor-controls">
+        <label class="field compact">
+          <span>Service time</span>
+          <input
+            [(ngModel)]="floorDateTime"
+            name="floorDateTime"
+            type="datetime-local">
+        </label>
+        <button type="button" class="btn btn-ghost" (click)="loadFloorPlan()">
+          Check availability
+        </button>
+      </div>
     </div>
-  }
+
+    <div class="floor">
+      @for (table of tables(); track table.id) {
+        <button
+          type="button"
+          class="table"
+          [class.occupied]="tableState(table) === 'occupied'"
+          [class.soon]="tableState(table) === 'soon'"
+          [class.selected]="isSelected(table)"
+          [class.too-small]="isTooSmall(table)"
+          [disabled]="!canSelectTable(table)"
+          [attr.aria-pressed]="isSelected(table)"
+          [attr.aria-label]="'Table ' + table.tableNumber + ', ' + tableStatusLabel(table)"
+          (click)="selectTable(table)">
+          <span
+            class="table-top"
+            [class.round]="isRoundTable(table)"
+            [class.wide]="isWideTable(table)">
+            {{ table.tableNumber }}
+          </span>
+          <span class="table-meta">{{ table.capacity }} seats</span>
+          <span class="table-detail">{{ tableDetail(table) }}</span>
+          <span class="table-state">{{ tableStatusLabel(table) }}</span>
+        </button>
+      } @empty {
+        <p class="empty">No tables yet. Add them from the Tables page.</p>
+      }
+    </div>
+
+    <div class="legend">
+      <span><i class="legend-seated"></i>Seated / booked</span>
+      <span><i class="legend-soon"></i>Arriving soon</span>
+      <span><i class="legend-available"></i>Available</span>
+      <span><i class="legend-selected"></i>Selected</span>
+    </div>
+
+    @if (errorMessage()) {
+      <p class="message error">{{ errorMessage() }}</p>
+    }
+
+    @if (successMessage()) {
+      <p class="message success">{{ successMessage() }}</p>
+    }
+  </section>
+
+  <div class="workspace">
+    <section class="panel booking-panel">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">Reservations</p>
+          <h2>{{ editingId() === null ? 'New reservation' : 'Edit reservation' }}</h2>
+        </div>
+        <span class="selected-pill">{{ selectedTableLabel() }}</span>
+      </div>
+
+      <form class="booking-form" (ngSubmit)="createReservation()">
+        <label class="field">
+          <span>Guest name</span>
+          <input
+            [(ngModel)]="form.guestName"
+            name="guestName"
+            placeholder="Guest name"
+            autocomplete="name"
+            required>
+        </label>
+
+        <label class="field">
+          <span>Email</span>
+          <input
+            [(ngModel)]="form.guestEmail"
+            name="guestEmail"
+            type="email"
+            placeholder="guest@example.com"
+            autocomplete="email"
+            required>
+        </label>
+
+        <div class="form-row">
+          <label class="field">
+            <span>Guests</span>
+            <input
+              [(ngModel)]="form.partySize"
+              name="partySize"
+              type="number"
+              min="1"
+              max="20"
+              required
+              (ngModelChange)="loadAvailableTablesForForm()">
+          </label>
+
+          <label class="field">
+            <span>Date and time</span>
+            <input
+              [(ngModel)]="form.reservationDateTime"
+              name="reservationDateTime"
+              type="datetime-local"
+              required
+              (ngModelChange)="loadAvailableTablesForForm()">
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Table</span>
+          <select [(ngModel)]="form.tableId" name="tableId" required>
+            <option [ngValue]="null" disabled>Choose a free table</option>
+            @for (table of availableTablesForForm(); track table.id) {
+              <option [ngValue]="table.id">
+                {{ table.tableNumber }} · {{ table.capacity }} seats · {{ table.location }}
+              </option>
+            }
+          </select>
+        </label>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">
+            {{ editingId() === null ? 'Book table' : 'Save changes' }}
+          </button>
+
+          @if (editingId() !== null) {
+            <button type="button" class="btn btn-ghost" (click)="cancelEdit()">
+              Cancel edit
+            </button>
+          }
+        </div>
+      </form>
+
+      <p class="hint">
+        Tip: click a free table on the floor plan and the booking form
+        will use that table and service time.
+      </p>
+    </section>
+
+    <section class="panel list-panel">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">Service list</p>
+          <h2>Reservations</h2>
+        </div>
+
+        <label class="history-toggle">
+          <input
+            type="checkbox"
+            [(ngModel)]="showCancelled"
+            name="showCancelled">
+          <span>Show history</span>
+        </label>
+      </div>
+
+      <div class="filters">
+        <input
+          [(ngModel)]="searchName"
+          name="searchName"
+          placeholder="Search guest"
+          (ngModelChange)="loadReservations()">
+
+        <input
+          [(ngModel)]="filterDate"
+          name="filterDate"
+          type="date">
+
+        <button type="button" class="btn btn-ghost" (click)="loadReservations()">
+          Filter by date
+        </button>
+
+        <button type="button" class="btn btn-ghost" (click)="clearFilter()">
+          Show all
+        </button>
+      </div>
+
+      @if (stats(); as s) {
+        <div class="stats">
+          <div class="stat"><strong>{{ s.covers }}</strong><span>Covers</span></div>
+          <div class="stat"><strong>{{ s.reservations }}</strong><span>Reservations</span></div>
+          <div class="stat"><strong>{{ s.arrived }}</strong><span>Arrived</span></div>
+          <div class="stat"><strong>{{ s.completed }}</strong><span>Completed</span></div>
+          <div class="stat"><strong>{{ s.cancelled }}</strong><span>Cancelled</span></div>
+          <div class="stat"><strong>{{ s.noShow }}</strong><span>No-show</span></div>
+        </div>
+      }
+
+      <div class="reservation-list">
+        @for (reservation of visibleReservations(); track reservation.id) {
+          <article class="res-row">
+            <div class="res-main">
+              <b>{{ reservation.guestName }}</b>
+              <small>
+                Table {{ reservation.table?.tableNumber ?? '-' }} ·
+                {{ reservation.partySize }} guests ·
+                {{ reservation.reservationDateTime | date:'dd.MM.yyyy HH:mm' }}
+              </small>
+            </div>
+
+            <span
+              [class]="'status-pill ' + reservation.status.toLowerCase().replace('_', '-')">
+              {{ statusLabel(reservation.status) }}
+            </span>
+
+            <div class="res-actions">
+              @if (reservation.status === 'CONFIRMED') {
+                <button type="button" (click)="startEdit(reservation)">Edit</button>
+                <button type="button" (click)="setStatus(reservation.id, 'ARRIVED')">Arrived</button>
+                <button type="button" (click)="setStatus(reservation.id, 'NO_SHOW')">No-show</button>
+                <button type="button" class="danger" (click)="cancelReservation(reservation.id)">Cancel</button>
+              }
+
+              @if (reservation.status === 'ARRIVED') {
+                <button type="button" (click)="setStatus(reservation.id, 'COMPLETED')">Complete</button>
+              }
+            </div>
+          </article>
+        } @empty {
+          <p class="empty">No reservations match the current filters.</p>
+        }
+      </div>
+    </section>
+  </div>
 </div>

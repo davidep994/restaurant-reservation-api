@@ -1,8 +1,38 @@
-<main>
-  <h1>Restaurant Reservations</h1>
-  <nav>
-    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Reservations</a>
-    <a routerLink="/tables" routerLinkActive="active">Tables</a>
-  </nav>
+<main class="shell">
+  <header class="hero">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <span></span>
+      </div>
+
+      <div>
+        <p class="eyebrow">Zürich · Service console</p>
+        <h1>Restaurant <span>Reservations</span></h1>
+        <p class="subtitle">
+          Floor plan, bookings and tables — one live service board.
+        </p>
+      </div>
+    </div>
+
+    <div class="hero-actions">
+      <div class="live-badge">
+        <span class="live-dot"></span>
+        Live service
+      </div>
+
+      <nav aria-label="Main navigation">
+        <a
+          routerLink="/"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }">
+          Reservations
+        </a>
+        <a routerLink="/tables" routerLinkActive="active">
+          Tables
+        </a>
+      </nav>
+    </div>
+  </header>
+
   <router-outlet />
 </main>

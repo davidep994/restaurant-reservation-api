@@ -1,44 +1,119 @@
-<h2>{{ editingId() === null ? 'Tables' : 'Edit table' }}</h2>
-<form (ngSubmit)="saveTable()">
-  <input [(ngModel)]="tableForm.tableNumber" name="tableNumber" placeholder="Table number (e.g. T3)" required>
-  <input [(ngModel)]="tableForm.capacity" name="capacity" type="number" min="1" max="20" required>
-  <select [(ngModel)]="tableForm.location" name="location" required>
-    <option value="" disabled>Choose a location</option>
-    <option value="WINDOW">Window</option>
-    <option value="TERRACE">Terrace</option>
-    <option value="INSIDE">Inside</option>
-    <option value="BAR">Bar</option>
-  </select>
-  <button type="submit">{{ editingId() === null ? 'Add table' : 'Save changes' }}</button>
-  @if (editingId() !== null) {
-    <button type="button" (click)="cancelEdit()">Cancel edit</button>
-  }
-</form>
+<div class="page">
+  <section class="panel form-panel">
+    <p class="eyebrow">Floor setup</p>
+    <h2>{{ editingId() === null ? 'Add a table' : 'Edit table' }}</h2>
+    <p class="panel-subtitle">
+      Create the tables that will appear on the live floor plan.
+    </p>
 
-@if (errorMessage()) {
-  <p class="error">{{ errorMessage() }}</p>
-}
+    <form (ngSubmit)="saveTable()">
+      <label class="field">
+        <span>Table number</span>
+        <input
+          [(ngModel)]="tableForm.tableNumber"
+          name="tableNumber"
+          placeholder="e.g. T8"
+          autocomplete="off"
+          required>
+      </label>
 
-<table>
-  <thead>
-  <tr>
-    <th>Table</th>
-    <th>Capacity</th>
-    <th>Location</th>
-    <th></th>
-  </tr>
-  </thead>
-  <tbody>
-    @for (table of tables(); track table.id) {
-      <tr>
-        <td>{{ table.tableNumber }}</td>
-        <td>{{ table.capacity }}</td>
-        <td>{{ table.location }}</td>
-        <td>
-          <button (click)="startEdit(table)">Edit</button>
-          <button (click)="deleteTable(table.id)">Delete</button>
-        </td>
-      </tr>
+      <label class="field">
+        <span>Capacity</span>
+        <input
+          [(ngModel)]="tableForm.capacity"
+          name="capacity"
+          type="number"
+          min="1"
+          max="20"
+          required>
+      </label>
+
+      <label class="field">
+        <span>Location</span>
+        <select [(ngModel)]="tableForm.location" name="location" required>
+          <option value="" disabled>Choose a location</option>
+          <option value="WINDOW">Window</option>
+          <option value="TERRACE">Terrace</option>
+          <option value="INSIDE">Inside</option>
+          <option value="BAR">Bar</option>
+        </select>
+      </label>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">
+          {{ editingId() === null ? 'Add table' : 'Save changes' }}
+        </button>
+
+        @if (editingId() !== null) {
+          <button class="btn btn-ghost" type="button" (click)="cancelEdit()">
+            Cancel edit
+          </button>
+        }
+      </div>
+    </form>
+
+    @if (errorMessage()) {
+      <p class="message error">{{ errorMessage() }}</p>
     }
-  </tbody>
-</table>
+
+    <p class="hint">
+      Tables with reservation history are retired instead of deleted,
+      so past bookings stay intact.
+    </p>
+  </section>
+
+  <section class="panel inventory-panel">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">Dining room</p>
+        <h2>Tables</h2>
+      </div>
+
+      <span class="count-pill">{{ tables().length }} active tables</span>
+    </div>
+
+    @if (tables().length > 0) {
+      <div class="table-grid">
+        @for (table of tables(); track table.id) {
+          <article
+            class="table-card"
+            [class.editing]="editingId() === table.id">
+            <div class="table-visual">
+              <div
+                class="table-top"
+                [class.round]="table.location === 'BAR' || table.capacity <= 2"
+                [class.wide]="table.capacity >= 6">
+                {{ table.tableNumber }}
+              </div>
+            </div>
+
+            <div class="table-info">
+              <div>
+                <h3>Table {{ table.tableNumber }}</h3>
+                <p>{{ table.capacity }} seats</p>
+              </div>
+              <span class="location-pill">{{ table.location }}</span>
+            </div>
+
+            <div class="card-actions">
+              <button class="btn btn-small" type="button" (click)="startEdit(table)">
+                Edit
+              </button>
+              <button
+                class="btn btn-small btn-danger"
+                type="button"
+                (click)="deleteTable(table.id)">
+                Delete
+              </button>
+            </div>
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="empty-state">
+        <h3>No tables yet</h3>
+        <p>Add your first table and it will appear here and on the floor plan.</p>
+      </div>
+    }
+  </section>
+</div>
